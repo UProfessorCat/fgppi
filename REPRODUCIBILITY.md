@@ -155,6 +155,19 @@ script reads; `reproduce.sh` deletes them.
   `delta_hat +/- 1.6448536 se`; pass iff the CI lies inside
   `[-margin, margin]`. Margins: ChaosNLI `0.0252`, CIFAR-10N `0.0133`,
   SummEval `0.0153`.
+- Where the margins come from: each margin is 0.25 times the median
+  half-width (column `hw`) of seven methods that use the anchor
+  (`anchor_only`, `ppi_anchor`, `fg`, `fg_l21`, `fg_full`, `fg_full3`,
+  `ppi_anchor_tuned`) in the tables of the first runs on that dataset.
+  The margins were fixed before E3 was run. ChaosNLI: the `prevalence`
+  rows of `results/chaosnli.csv`, both proxies (14 rows), median
+  0.10075. CIFAR-10N: the `animal` rows of `results/cifar10n.csv`
+  (7 rows), median 0.0532. SummEval: `results/summeval.csv` (6 rows;
+  this table has no `fg_full`), median 0.0614, which gives 0.01535 and
+  was recorded as 0.0153. The three files are written by
+  `exp3_chaosnli.py`, `exp4_cifar10n.py`, and
+  `exp9_summeval.py estimate`. `reproduce.sh` deletes them after these
+  scripts finish, so run the three scripts by hand to see them.
 - Bias injection grid `delta_inj in {0.01, 0.02, 0.05}` (one-directional
   Bernoulli flips of positive anchor labels; induced bias `-delta_inj` in
   expectation); flip stream
