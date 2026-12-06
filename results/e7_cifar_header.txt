@@ -1,0 +1,21 @@
+E7 CIFAR-10N runner, exp16_e7_cifar.py
+script sha256 9cff8379285c50d122bb54d382db7e96ea301e30407c77c3f39c8b3da3910bc0
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+data CIFAR-10_human.pt sha256 873e69c39cb9b5e97fb6bae2d60bb59b38a5cbc31d2b868f7903dcb2b9dd2310
+design E7 CIFAR-10N design
+CIFAR-10N interval and stratified-variance rules pinned before any E7 run
+master seed 20260707
+sizes: N 2000, n 300, m0 80; S 2000 resampling replications per cell (canonical S = 2000); bootstrap B 2000 percentile
+rotations: all six ordered (proxy f, gold g) pairs from {1,2,3} [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]; anchor a = official label; anchor = estimand truth, stated not tested
+codings: all ten per-class shares plus animal; every per-class share is 0.10 (< 0.15) so all ten are rare cells; animal is 0.60; deer (class 4) is the pre-specified rare-class case, its tuned-arm undercoverage reported
+this run's codings: plane, auto, bird, cat, deer, dog, frog, horse, ship, truck, animal
+reference share arms ['anchor_only', 'gold_only']: interval variants wilson (PRIMARY), clopper_pearson (sensitivity, Beta-quantile exact), bootstrap (sensitivity, B percentile; binary nonparametric bootstrap of the mean = Binomial(ntr, phat)/ntr, computed exactly), wald (comparison, phat +/- z*se). anchor_only uses the m0 anchor draw (ntr = 80), gold_only the labeled g sample (ntr = 300)
+anchored family ['fg', 'fg_ridge', 'fg_crossfit', 'fg_composite', 'post_selection_guard']: keeps its telescope/sandwich SE; interval variants z (Wald primary) and t_primary (EXPLORATORY, t with df = m0/2 - 1 = 39 = 2.02265, the fold rule; exploratory because the t rule is a pre-specified primary only for m0 in {25,50}); post_selection_guard = est_fg_full3, the min-of-candidates guard, comparison only
+stratified-anchor arm 'stratified_anchor': strata FOLLOW THE ROTATION (the current proxy annotator's ten label classes); anchor m0 allocated proportionally to population stratum shares w_k (deterministic floor, remainder to the largest strata by share); estimator sum_k w_k ybar_k with standard stratified variance sum_k w_k^2 s_k^2 / m0k; reported next to the simple-random anchor arm anchor_only
+stratified-anchor implementation notes: (1) 'remainder to the largest strata' read as the strata with the largest shares w_k (not largest fractional remainders), ties by lower class index, deterministic; (2) a stratum allocated m0k < 2 cannot estimate s_k^2 and contributes 0 to the stratified variance (proportional allocation keeps every CIFAR stratum near 8, so this is never triggered here); (3) the stratified estimator uses a z interval on its stratified SE (there is no standard Wilson form for a stratified mean); (4) the 'stability rule rejects the Wald' fallback to Wilson applies to proportion arms; the anchored family emits real-valued estimates, so its Wald tail-ratio (max hw / median hw) is reported and flagged (note stability_tail_ratio_gt5) rather than given a Wilson interval
+per-anchor positive counts reported for every rare cell: per_anchor_positives (mean count in the m0 anchor draw), per_anchor_pos_min, per_anchor_zero_frac
+primary outcomes: empirical coverage of nominal 0.95 intervals, median half-width (column hw), max half-width (hw_max) and tail_ratio for stability, point bias
+determinism: each (rotation, coding) cell keyed by default_rng([20260707, f_ann, g_ann, coding_id, salt]) with salt 0 (main resampling), 77 (bootstrap), 88 (stratified draw); --procs 1 does not change any result
+cells this run: 66; numpy 2.4.4, scipy present, python 3.12.13
+timestamp 2026-07-21 15:05:57
+argv exp16_e7_cifar.py

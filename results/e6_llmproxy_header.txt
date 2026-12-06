@@ -1,0 +1,163 @@
+E6 LLM-as-proxy ChaosNLI runner, exp17_e6_llmproxy.py
+script sha256 71179c44a2d56b935c14568e6521cf8c46b43b25c289f62f00577f86fb51565f
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+judge cache chaosnli_judge_cache.jsonl sha256 2c512e7c647d9c2701de8566252a4042ba9ee84ae3fa5292cffee3901a32795e
+design E6 LLM-proxy ChaosNLI design
+the e/n/c leading-token parser is the categorical analog of the digit leading-token rule, and the design adds the common-universe sensitivity; the ChaosNLI split runs under the strict within-half fair-coin splitter
+universe 3113 ChaosNLI items (SNLI + MNLI-m), 100 votes each; casting: f = LLM judge label >= entailment, g = old SNLI/MNLI label = entailment, a = anchor-half 50-vote majority = entailment, Y = scoring-half 50-vote majority = entailment (the entailment-share estimand)
+models run: claude-haiku-4-5-20251001, claude-sonnet-5, claude-opus-4-8 (primary claude-haiku-4-5-20251001 first, fixed by cost; claude-sonnet-5 and claude-opus-4-8 are robustness arms, all from the one cache, all fully reported, never selected on results)
+master seed 20260707; split i seeds numpy default_rng(20260707 + i) for the per-item permutations, then the same rng continues into the resampling draws; models run in a fixed order, so --procs and any model subset change no drawn number
+splits run 0..99 (100); replications per split S 2000 (canonical S = 2000)
+design N 2000 n 300 m0 80, with replacement from each model's post-drop universe; z intervals; estimand theta_s = entailment share of the scoring-half majority on that model's post-drop universe, judged within the split
+tie rule: within-half argmax; a tie -> fair coin default_rng([split_seed, item_index, half_code]) with half_code 0 anchor, 1 scoring, uniform over tied labels; only within-half information is used
+
+PARSER v2 (e/n/c leading-token rule, the categorical analog of the digit leading-token rule): the LEADING-TOKEN rule; the cached answer's first whitespace-delimited token, lowercased and with trailing punctuation on that token only stripped, must be exactly one of e, n, c; any text BEFORE the first token makes the response MISSING; an explanation AFTER a valid leading token does not invalidate it; this is the ANALYSIS rule
+the exact single-token reading (the whole stored answer exactly one letter) is reported only, not used for analysis; on the shipped cache the two readings were verified directly to coincide, because every accepted leading token is a bare single letter e, n, or c; both counts are reported below and the analysis uses the leading-token rule
+parser v1 (first e/n/c letter ANYWHERE in the stored answer; on the shipped first-token cache this scans the first token only); rows where v1 finds a letter but v2 marks the response missing are the v1->v2 reclassification delta (v1 letter -> missing), e.g. a first token such as 'Let' whose letter e is not a leading verdict token
+per model (of 3113): leading-token missing (the ANALYSIS rule), exact single-token missing (reported only), v1 first-letter-anywhere missing, v1->v2 reclassified missing (the reclassification delta), retained universe:
+  claude-haiku-4-5-20251001: leading-token missing 17, exact single-token missing 17, v1 first-letter-anywhere missing 6, v1->v2 reclassified missing 11, retained 3096
+  claude-sonnet-5: leading-token missing 12, exact single-token missing 12, v1 first-letter-anywhere missing 1, v1->v2 reclassified missing 11, retained 3101
+  claude-opus-4-8: leading-token missing 1, exact single-token missing 1, v1 first-letter-anywhere missing 0, v1->v2 reclassified missing 1, retained 3112
+
+PROXY-TRUTH CORRELATION: the signed-error correlation between the fallible gold's and the judge's binarized entailment errors (corr of g - Y and f - Y) on the retained universe, cross-split median [p05, p95], under parser v2 and the strict splitter:
+  claude-haiku-4-5-20251001: signed-error corr 0.4335 [0.4216, 0.4415]; label error 3-way 0.2602, binarized entailment 0.1534; gold bias -0.0491, judge bias -0.0733
+  claude-sonnet-5: signed-error corr 0.4234 [0.4128, 0.4329]; label error 3-way 0.2652, binarized entailment 0.1741; gold bias -0.0497, judge bias -0.1287
+  claude-opus-4-8: signed-error corr 0.4603 [0.4524, 0.4682]; label error 3-way 0.2863, binarized entailment 0.2024; gold bias -0.0492, judge bias -0.1799
+
+MISSINGNESS DIAGNOSTIC (missing policy): rows with a missing judge label are dropped from f symmetrically across arms (one shared data dict per replicate; the post-drop rows are the finite universe of that model's analysis, theta computed on it, so the drop count is identical across arms by construction); per model, dropped vs retained truth entailment-positive rate (cross-split median) and the estimand shift theta_full - theta_retained:
+  claude-haiku-4-5-20251001: dropped 17 rows truth-pos-rate 0.5882 vs retained 0.3692 (enrichment gap +0.2190); theta shift +0.00120 -> outcome-enriched but immaterial (shift below 0.005)
+  claude-sonnet-5: dropped 12 rows truth-pos-rate 0.5000 vs retained 0.3699 (enrichment gap +0.1301); theta shift +0.00049 -> outcome-enriched but immaterial (shift below 0.005)
+  claude-opus-4-8: dropped 1 rows truth-pos-rate 1.0000 vs retained 0.3702 (enrichment gap +0.6298); theta shift +0.00020 -> outcome-enriched but immaterial (shift below 0.005)
+the leading-token drops (17, 12, 1 rows for the three models in a fixed order) are outcome-enriched but immaterial (shift below 0.005): each moves the estimand by less than 0.002; this is the same digit-scale rationale carried to the e/n/c scale
+
+COMMON-UNIVERSE SENSITIVITY (the three models sit on different complete-case universes): every arm recomputed on the INTERSECTION of the three models' retained items, a genuine same-estimand three-model comparison (rows labeled universe = model_common_universe); the primary per-model block above is unchanged and additive to this
+common universe size 3087 of 3113 (the intersection of the per-model retained sets haiku 3096, sonnet 3101, opus 3112); shared estimand theta_common (cross-split median) 0.368967, identical across the three models by construction
+three-model coverage on the common universe (cross-split median [p05, p95]) for the two headline arms:
+  claude-haiku-4-5-20251001: anchor_only 0.9490 [0.9304, 0.9580], fg_ridge 0.9305 [0.9099, 0.9435]
+  claude-sonnet-5: anchor_only 0.9495 [0.9280, 0.9575], fg_ridge 0.9290 [0.9089, 0.9396]
+  claude-opus-4-8: anchor_only 0.9503 [0.9325, 0.9586], fg_ridge 0.9275 [0.9075, 0.9405]
+(all arms on the common universe are in e6_llmproxy.csv and e6_llmproxy_summary.csv under universe = model_common_universe)
+
+billing: old label 5 votes, anchor label 50 votes, LLM judge (a machine prediction, like the roberta/bert proxies) 0 votes; row budget 5900 votes, recomputed from the arrays handed to each arm and asserted equal across arms at every replication
+post_selection_guard is est_fg_full3, comparison only; gold_only, ppi, ppi_pp and calib are biased-gold references (they treat the old label as truth)
+arms (13): gold_only, anchor_only, ppi, ppi_anchor, ppi_anchor_tuned, ppi_pp, calib, fg, fg_l21, fg_ridge, fg_crossfit, fg_composite, post_selection_guard
+per arm declared keys and votes read per replication:
+  gold_only: keys g_l; votes read 1500 of billed 5900
+  anchor_only: keys a_a; votes read 4000 of billed 5900
+  ppi: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  ppi_anchor: keys a_a, f_a, f_u; votes read 4000 of billed 5900
+  ppi_anchor_tuned: keys a_a, f_a, f_u; votes read 4000 of billed 5900
+  ppi_pp: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  calib: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  fg: keys a_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_l21: keys a_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_ridge: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_crossfit: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_composite: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  post_selection_guard: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+leakage check PASS on all 100 splits run
+cross-split outcomes are median, p05, p95 and worst decile over the splits (per-split MC se ~ 0.005 at S = 2000)
+per-split tie counts, theta_s (primary model) and signed-error corr (primary model):
+    0: ties anchor 53, scoring 43; theta_s 0.370155, corr 0.431828
+    1: ties anchor 40, scoring 46; theta_s 0.364018, corr 0.422157
+    2: ties anchor 44, scoring 48; theta_s 0.375323, corr 0.440288
+    3: ties anchor 43, scoring 59; theta_s 0.361434, corr 0.426625
+    4: ties anchor 39, scoring 49; theta_s 0.371124, corr 0.438062
+    5: ties anchor 41, scoring 38; theta_s 0.370478, corr 0.434588
+    6: ties anchor 48, scoring 49; theta_s 0.371770, corr 0.421414
+    7: ties anchor 34, scoring 51; theta_s 0.368863, corr 0.423810
+    8: ties anchor 41, scoring 42; theta_s 0.371124, corr 0.420049
+    9: ties anchor 42, scoring 40; theta_s 0.370478, corr 0.426316
+   10: ties anchor 42, scoring 43; theta_s 0.367894, corr 0.431843
+   11: ties anchor 44, scoring 39; theta_s 0.373385, corr 0.439555
+   12: ties anchor 45, scoring 36; theta_s 0.369832, corr 0.436064
+   13: ties anchor 46, scoring 49; theta_s 0.372416, corr 0.441445
+   14: ties anchor 55, scoring 46; theta_s 0.374677, corr 0.441548
+   15: ties anchor 49, scoring 45; theta_s 0.367571, corr 0.430058
+   16: ties anchor 49, scoring 41; theta_s 0.370478, corr 0.425701
+   17: ties anchor 43, scoring 41; theta_s 0.366925, corr 0.433961
+   18: ties anchor 42, scoring 46; theta_s 0.370801, corr 0.438907
+   19: ties anchor 41, scoring 56; theta_s 0.369509, corr 0.432689
+   20: ties anchor 45, scoring 40; theta_s 0.369186, corr 0.429979
+   21: ties anchor 45, scoring 55; theta_s 0.366925, corr 0.433789
+   22: ties anchor 51, scoring 33; theta_s 0.366279, corr 0.440081
+   23: ties anchor 53, scoring 43; theta_s 0.366602, corr 0.426512
+   24: ties anchor 41, scoring 36; theta_s 0.368540, corr 0.427747
+   25: ties anchor 51, scoring 38; theta_s 0.372739, corr 0.428695
+   26: ties anchor 54, scoring 39; theta_s 0.365633, corr 0.415184
+   27: ties anchor 41, scoring 43; theta_s 0.367894, corr 0.421641
+   28: ties anchor 45, scoring 58; theta_s 0.369509, corr 0.431087
+   29: ties anchor 46, scoring 39; theta_s 0.365310, corr 0.431976
+   30: ties anchor 47, scoring 46; theta_s 0.365310, corr 0.437840
+   31: ties anchor 37, scoring 34; theta_s 0.368217, corr 0.426545
+   32: ties anchor 47, scoring 39; theta_s 0.369832, corr 0.428013
+   33: ties anchor 53, scoring 49; theta_s 0.367894, corr 0.430835
+   34: ties anchor 34, scoring 47; theta_s 0.369509, corr 0.422442
+   35: ties anchor 48, scoring 49; theta_s 0.368217, corr 0.440309
+   36: ties anchor 36, scoring 57; theta_s 0.372416, corr 0.444710
+   37: ties anchor 37, scoring 44; theta_s 0.370155, corr 0.440898
+   38: ties anchor 51, scoring 55; theta_s 0.370478, corr 0.425759
+   39: ties anchor 40, scoring 53; theta_s 0.368217, corr 0.432814
+   40: ties anchor 42, scoring 42; theta_s 0.368540, corr 0.430379
+   41: ties anchor 54, scoring 47; theta_s 0.370801, corr 0.433572
+   42: ties anchor 53, scoring 36; theta_s 0.369186, corr 0.434664
+   43: ties anchor 49, scoring 51; theta_s 0.364018, corr 0.438874
+   44: ties anchor 40, scoring 42; theta_s 0.372093, corr 0.437613
+   45: ties anchor 43, scoring 44; theta_s 0.364341, corr 0.436693
+   46: ties anchor 43, scoring 52; theta_s 0.369832, corr 0.429845
+   47: ties anchor 44, scoring 37; theta_s 0.366602, corr 0.427726
+   48: ties anchor 46, scoring 49; theta_s 0.367894, corr 0.428418
+   49: ties anchor 46, scoring 48; theta_s 0.365956, corr 0.438987
+   50: ties anchor 35, scoring 49; theta_s 0.371770, corr 0.423694
+   51: ties anchor 50, scoring 43; theta_s 0.369509, corr 0.436291
+   52: ties anchor 45, scoring 49; theta_s 0.371124, corr 0.439045
+   53: ties anchor 37, scoring 53; theta_s 0.368540, corr 0.440277
+   54: ties anchor 35, scoring 36; theta_s 0.368540, corr 0.420653
+   55: ties anchor 44, scoring 51; theta_s 0.372416, corr 0.437812
+   56: ties anchor 47, scoring 43; theta_s 0.370478, corr 0.433617
+   57: ties anchor 43, scoring 48; theta_s 0.364987, corr 0.431493
+   58: ties anchor 42, scoring 34; theta_s 0.366925, corr 0.429921
+   59: ties anchor 47, scoring 43; theta_s 0.367571, corr 0.422915
+   60: ties anchor 45, scoring 50; theta_s 0.370155, corr 0.445367
+   61: ties anchor 48, scoring 44; theta_s 0.375000, corr 0.425826
+   62: ties anchor 46, scoring 48; theta_s 0.372416, corr 0.431271
+   63: ties anchor 47, scoring 35; theta_s 0.369509, corr 0.436658
+   64: ties anchor 46, scoring 46; theta_s 0.370155, corr 0.427774
+   65: ties anchor 40, scoring 47; theta_s 0.367248, corr 0.436102
+   66: ties anchor 46, scoring 50; theta_s 0.365956, corr 0.433423
+   67: ties anchor 60, scoring 43; theta_s 0.369186, corr 0.435153
+   68: ties anchor 53, scoring 41; theta_s 0.365633, corr 0.436011
+   69: ties anchor 47, scoring 41; theta_s 0.368217, corr 0.435079
+   70: ties anchor 40, scoring 51; theta_s 0.365956, corr 0.432235
+   71: ties anchor 39, scoring 40; theta_s 0.368217, corr 0.434122
+   72: ties anchor 36, scoring 42; theta_s 0.368863, corr 0.426072
+   73: ties anchor 56, scoring 44; theta_s 0.364341, corr 0.434515
+   74: ties anchor 38, scoring 51; theta_s 0.370155, corr 0.424499
+   75: ties anchor 47, scoring 44; theta_s 0.370478, corr 0.428364
+   76: ties anchor 35, scoring 45; theta_s 0.368540, corr 0.429836
+   77: ties anchor 40, scoring 42; theta_s 0.371770, corr 0.435438
+   78: ties anchor 53, scoring 42; theta_s 0.369186, corr 0.430113
+   79: ties anchor 50, scoring 55; theta_s 0.375969, corr 0.435074
+   80: ties anchor 46, scoring 52; theta_s 0.371770, corr 0.417857
+   81: ties anchor 49, scoring 54; theta_s 0.368863, corr 0.432361
+   82: ties anchor 57, scoring 47; theta_s 0.367894, corr 0.441502
+   83: ties anchor 45, scoring 45; theta_s 0.369832, corr 0.435066
+   84: ties anchor 43, scoring 48; theta_s 0.368217, corr 0.435810
+   85: ties anchor 44, scoring 50; theta_s 0.369186, corr 0.423777
+   86: ties anchor 39, scoring 43; theta_s 0.369186, corr 0.438696
+   87: ties anchor 42, scoring 52; theta_s 0.373062, corr 0.441539
+   88: ties anchor 38, scoring 49; theta_s 0.374031, corr 0.439081
+   89: ties anchor 50, scoring 56; theta_s 0.374354, corr 0.434905
+   90: ties anchor 47, scoring 51; theta_s 0.368217, corr 0.440905
+   91: ties anchor 56, scoring 36; theta_s 0.369186, corr 0.431126
+   92: ties anchor 42, scoring 53; theta_s 0.367894, corr 0.434237
+   93: ties anchor 50, scoring 42; theta_s 0.367894, corr 0.429253
+   94: ties anchor 34, scoring 45; theta_s 0.368863, corr 0.424647
+   95: ties anchor 38, scoring 34; theta_s 0.373062, corr 0.448451
+   96: ties anchor 43, scoring 46; theta_s 0.367894, corr 0.436619
+   97: ties anchor 47, scoring 41; theta_s 0.368217, corr 0.438225
+   98: ties anchor 43, scoring 41; theta_s 0.368863, corr 0.434744
+   99: ties anchor 45, scoring 40; theta_s 0.367894, corr 0.438012
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 15:16:32
+argv exp17_e6_llmproxy.py

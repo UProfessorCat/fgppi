@@ -1,0 +1,30 @@
+universe 3113 items, seed 20260707
+anchor half agrees with scoring half on 0.911 of items
+P(old label differs from scoring majority) 0.289
+  entropy low: gold 0.148 model 0.112 both 0.048
+  entropy mid: gold 0.332 model 0.351 both 0.188
+  entropy high: gold 0.386 model 0.434 both 0.225
+low entropy subset only: P(old differs) 0.148
+signed error correlation, split reference 0.492
+signed error correlation, full reference for comparison 0.480
+prevalence estimand, theta 0.3713
+anchor label differs from scoring label on 0.089 of items
+realized split offset for the e share +0.00385
+anchor size scaling, fg and fg_full3 coverage:
+  m0 80: fg 0.945 fg_full3 0.941
+  m0 200: fg 0.957 fg_full3 0.941
+  m0 400: fg 0.951 fg_full3 0.950
+robustness over three extra splits, fg_full3 coverage:
+  split 2: fg_full3 0.916 ppi 0.555
+  split 3: fg_full3 0.950 ppi 0.659
+  split 4: fg_full3 0.939 ppi 0.562
+all 36 model pairs, gap measured against scoring majority:
+  mean absolute gap distortion 0.0084, max 0.0225, sign flips 2 of 36
+  near tied pairs with true gap under 0.01: 3
+  false certification over near tied pairs, n 500 then n 2000 (gold_only, fg_full3):
+    xlnet-base vs roberta-base: true -0.0074 old -0.0087 gold 0.08 0.20 fg 0.05 0.06
+      wrong direction share of those: gold 0.01 0.00 fg 0.01 0.01
+    xlnet-base vs bert-large: true +0.0087 old +0.0055 gold 0.06 0.11 fg 0.06 0.06
+      wrong direction share of those: gold 0.00 0.01 fg 0.02 0.02
+    bart-large vs albert-xxlarge: true -0.0016 old +0.0209 gold 0.20 0.65 fg 0.07 0.07
+      wrong direction share of those: gold 0.20 0.65 fg 0.05 0.05

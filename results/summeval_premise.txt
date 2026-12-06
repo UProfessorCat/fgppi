@@ -1,0 +1,26 @@
+universe 1600 summaries, seed 20260707
+estimand: share with expert consensus consistency >= 4
+theta (two expert consensus) 0.9000
+crowd share 0.5375, crowd bias b_g -0.3625
+single expert anchor share 0.8950, anchor bias -0.0050
+raw scale: mean(crowd - expert consensus) -0.8376
+P(crowd label differs from truth label) 0.4637
+  expert disagreement none (n 1340): crowd differs 0.466
+  expert disagreement some (n 195): crowd differs 0.451
+  expert disagreement high (n 65): crowd differs 0.462
+judge parse failures: 0 of 1600
+judge share 0.8425, judge bias -0.0575
+signed error correlation crowd vs judge 0.153
+  disagreement none: crowd err 0.466, judge err 0.061, joint 0.032
+  disagreement some: crowd err 0.451, judge err 0.246, joint 0.108
+  disagreement high: crowd err 0.462, judge err 0.338, joint 0.185
+{'estimator': 'gold_only', 'bias': np.float64(-0.3627), 'hw': np.float64(0.0564), 'coverage': np.float64(0.0), 'mc_se': 0.0}
+{'estimator': 'anchor_only', 'bias': np.float64(-0.0046), 'hw': np.float64(0.0594), 'coverage': np.float64(0.9435), 'mc_se': 0.0052}
+{'estimator': 'ppi', 'bias': np.float64(-0.3623), 'hw': np.float64(0.0725), 'coverage': np.float64(0.0), 'mc_se': 0.0}
+{'estimator': 'ppi_anchor', 'bias': np.float64(-0.0052), 'hw': np.float64(0.0634), 'coverage': np.float64(0.945), 'mc_se': 0.0051}
+{'estimator': 'ppi_anchor_tuned', 'bias': np.float64(-0.0013), 'hw': np.float64(0.0485), 'coverage': np.float64(0.93), 'mc_se': 0.0057}
+{'estimator': 'ppi_pp', 'bias': np.float64(-0.3626), 'hw': np.float64(0.0563), 'coverage': np.float64(0.0), 'mc_se': 0.0}
+{'estimator': 'calib', 'bias': np.float64(-0.3626), 'hw': np.float64(0.0565), 'coverage': np.float64(0.0), 'mc_se': 0.0}
+{'estimator': 'fg', 'bias': np.float64(-0.0053), 'hw': np.float64(0.1353), 'coverage': np.float64(0.943), 'mc_se': 0.0052}
+{'estimator': 'fg_l21', 'bias': np.float64(-0.0055), 'hw': np.float64(0.1273), 'coverage': np.float64(0.9445), 'mc_se': 0.0051}
+{'estimator': 'fg_full3', 'bias': np.float64(-0.0013), 'hw': np.float64(0.0482), 'coverage': np.float64(0.928), 'mc_se': 0.0058}

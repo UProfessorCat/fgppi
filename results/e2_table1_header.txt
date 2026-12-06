@@ -1,0 +1,126 @@
+E2 strict fixed-4000-vote Table 1, exp11_e2_strict.py
+script sha256 0c3d3924ac8192adc409106b605f392411c8ab3fc5aea04c659f073f23750d57
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+design E2 strict ChaosNLI design
+fixed 4000 fresh votes under unequal disclosed legacy-label supply, run under the strict within-half splitter
+splits run 0..99 (100), S 1000 per split per family per k (canonical S = 1000)
+master seed 20260707; split i seeds numpy default_rng(20260707 + i) for the split permutations; per split the anchor half of each item (first 50 votes of the split permutation) is the vote pool and the scoring half defines theta_s exactly as in the prevalence block; coverage is judged against theta_s within the split
+proxy roberta-large; N 2000 unlabeled draws per replication, with replacement from the 3113 item universe
+CONTROL family: 4000 items with replacement, ONE fresh vote each, drawn uniformly from the item's 50-vote anchor-half pool (one vote = one draw call, trivially without replacement within the call; repeated items get independent calls); the 4000 single votes are the g of gold_only and ppi; no anchor labels and no old labels; stream default_rng([20260707, split_index, 41]); draw order per replication: N unlabeled indices, 4000 item indices, 4000 vote positions
+ANCHOR family: for k in {5, 10, 25, 50}, m0 = 4000/k items with replacement; anchor label = majority of k votes drawn WITHOUT replacement from the item's anchor-half pool (the first k entries of the argsort of 50 iid uniforms are a uniform random k-subset); old labels as g on the n = 300 labeled sample (g_l) and on the m0 anchor items (g_a); stream default_rng([20260707, split_index, 41, k]); draw order per replication: N unlabeled indices, 300 labeled indices, m0 anchor indices, the (m0, 50) uniform matrix
+tie rule, IMPLEMENTED coin key (an alternate-key variant runs under --table1-tiekey registered): an anchor-label tie is broken by a fair coin default_rng([split_seed, item_index, k, draw_index]) with draw_index = s * m0 + j, the running count of anchor-label draws within the (split, k) stream from zero, uniform over the tied labels; per-split tie counts per k are listed below
+tie-key setting: implemented (canonical), the coin key includes draw_index as documented above; the alternate-key sensitivity rerun lives in e2_table1_tiekey_sensitivity*
+billing semantics: a fresh vote costs one; an anchor label costs its k fresh votes; an old SNLI/MNLI label is a majority of five original votes and costs five OLD-LABEL votes; model predictions cost zero
+pinned bills, PRINTED and never equalized across the two families: control 4000 fresh + 0 old-label; anchor 4000 fresh + 1500 old-label votes from the 300 five-vote old labels on L
+old-label supply disclosure: the anchor-family arms also receive the anchor items' m0 old labels (g_a), 5 * m0 further old-label votes per row, k-dependent (k 5: 4000, k 10: 2000, k 25: 800, k 50: 400); these are part of the old-label supply, not new votes, and are recomputed and asserted per replication like every other component
+budget assertion: every arm in a row is handed the same data dict; (fresh, old-label L, old-label A) is recomputed from the arrays handed to each arm at every replication and asserted equal across arms and equal to the pinned values; the run aborts on violation
+control arms (2): gold_only, ppi
+anchor arms (8): anchor_only, ppi_anchor, fg, fg_full, post_selection_guard, fg_ridge, fg_crossfit, fg_composite
+post_selection_guard is est_fg_full3, comparison only
+t_primary_exploratory columns for fg, fg_composite, fg_ridge at df m0/2 - 1 (399, 199, 79, 39) are EXPLORATORY sensitivity: the t rule is a pre-specified primary only at m0 in {25, 50}; these rows decide nothing
+the k-vote module is a fixed-m0 label-quality sensitivity diagnostic and does not certify this fixed-4000 Table 1
+leakage check PASS on all 100 splits run
+tie counts per split (split: k5, k10, k25, k50 anchor-label draw ties out of S * m0 = 1000 * (800, 400, 160, 80) draws):
+    0: 45898, 31375, 2743, 1367  theta_s 0.371346
+    1: 45146, 31630, 2761, 1027  theta_s 0.365243
+    2: 45433, 32013, 2842, 1048  theta_s 0.376807
+    3: 45546, 31700, 2812, 1102  theta_s 0.362673
+    4: 46029, 31779, 2876, 1011  theta_s 0.372310
+    5: 45396, 31967, 2936, 1044  theta_s 0.371667
+    6: 45554, 31060, 2752, 1210  theta_s 0.372952
+    7: 45528, 31572, 2805, 838  theta_s 0.370061
+    8: 45304, 31528, 2756, 1033  theta_s 0.372310
+    9: 45544, 31015, 2827, 1052  theta_s 0.371346
+   10: 46073, 30859, 2862, 1081  theta_s 0.369097
+   11: 46366, 31479, 2892, 1080  theta_s 0.374558
+   12: 44858, 31767, 2914, 1159  theta_s 0.371025
+   13: 45202, 31548, 2900, 1208  theta_s 0.373595
+   14: 45215, 31215, 2656, 1456  theta_s 0.375843
+   15: 45183, 31228, 2776, 1271  theta_s 0.368776
+   16: 46225, 31806, 2835, 1225  theta_s 0.371988
+   17: 45175, 31326, 2890, 1099  theta_s 0.368134
+   18: 44718, 31680, 2851, 1077  theta_s 0.371988
+   19: 45128, 31265, 2846, 986  theta_s 0.370704
+   20: 45693, 31242, 2805, 1166  theta_s 0.370382
+   21: 46243, 31710, 2855, 1215  theta_s 0.368134
+   22: 45589, 31311, 2908, 1315  theta_s 0.367491
+   23: 46071, 31386, 2600, 1377  theta_s 0.367491
+   24: 45788, 31309, 2878, 1055  theta_s 0.369740
+   25: 45882, 31565, 2828, 1318  theta_s 0.373916
+   26: 45398, 31540, 2855, 1423  theta_s 0.366849
+   27: 45907, 31466, 2897, 1057  theta_s 0.369097
+   28: 45559, 31571, 2866, 1123  theta_s 0.370704
+   29: 46555, 31421, 2786, 1212  theta_s 0.366206
+   30: 45492, 31071, 2882, 1229  theta_s 0.366527
+   31: 45700, 31084, 2797, 949  theta_s 0.369419
+   32: 45538, 31962, 2845, 1247  theta_s 0.371025
+   33: 46089, 31469, 2718, 1353  theta_s 0.369097
+   34: 45423, 32175, 2845, 872  theta_s 0.370704
+   35: 45681, 31271, 2831, 1259  theta_s 0.369097
+   36: 46230, 31789, 2950, 911  theta_s 0.373595
+   37: 45546, 31959, 2835, 948  theta_s 0.371346
+   38: 46407, 31365, 2935, 1363  theta_s 0.371667
+   39: 45745, 31724, 2925, 1016  theta_s 0.369419
+   40: 45890, 31352, 2810, 1042  theta_s 0.369740
+   41: 45609, 31354, 2783, 1422  theta_s 0.371988
+   42: 45913, 31442, 2800, 1390  theta_s 0.370382
+   43: 46298, 31990, 2898, 1267  theta_s 0.365243
+   44: 44676, 31583, 2871, 1055  theta_s 0.373273
+   45: 46068, 31166, 2794, 1079  theta_s 0.365564
+   46: 45297, 31209, 2791, 1123  theta_s 0.371025
+   47: 45843, 31216, 2794, 1120  theta_s 0.367812
+   48: 45717, 31327, 2860, 1140  theta_s 0.369097
+   49: 45607, 30789, 2685, 1189  theta_s 0.367170
+   50: 45887, 31496, 2919, 905  theta_s 0.372952
+   51: 45368, 31281, 2876, 1293  theta_s 0.370704
+   52: 44720, 31166, 2744, 1153  theta_s 0.371988
+   53: 45736, 31180, 2846, 1000  theta_s 0.369740
+   54: 45602, 31153, 2688, 924  theta_s 0.369740
+   55: 44951, 31374, 2772, 1067  theta_s 0.373273
+   56: 45928, 31544, 2775, 1280  theta_s 0.371667
+   57: 46028, 31360, 2826, 1160  theta_s 0.366206
+   58: 45546, 31504, 2986, 1034  theta_s 0.368134
+   59: 45489, 31296, 2820, 1195  theta_s 0.368776
+   60: 45876, 31749, 2890, 1211  theta_s 0.371346
+   61: 46054, 31695, 2849, 1273  theta_s 0.376164
+   62: 45743, 31487, 2886, 1224  theta_s 0.373595
+   63: 46008, 31835, 2910, 1206  theta_s 0.370704
+   64: 45485, 31640, 2846, 1205  theta_s 0.371346
+   65: 46036, 31567, 2855, 1038  theta_s 0.368455
+   66: 45869, 31958, 2924, 1169  theta_s 0.367170
+   67: 45818, 31350, 2758, 1537  theta_s 0.370382
+   68: 46261, 31513, 2763, 1382  theta_s 0.366849
+   69: 45436, 31441, 2754, 1187  theta_s 0.369419
+   70: 45893, 31064, 2753, 1010  theta_s 0.367170
+   71: 46115, 31343, 2779, 1002  theta_s 0.369419
+   72: 45312, 31241, 2913, 893  theta_s 0.369740
+   73: 45248, 31383, 2721, 1460  theta_s 0.365564
+   74: 45473, 31050, 2880, 945  theta_s 0.371346
+   75: 45467, 31433, 2747, 1237  theta_s 0.371346
+   76: 45292, 31314, 2717, 954  theta_s 0.369740
+   77: 46086, 31773, 3018, 1007  theta_s 0.372952
+   78: 44847, 31676, 2944, 1339  theta_s 0.370382
+   79: 45907, 31409, 2864, 1303  theta_s 0.377128
+   80: 44724, 31674, 2777, 1184  theta_s 0.372952
+   81: 45299, 31586, 2858, 1245  theta_s 0.370061
+   82: 45261, 31961, 2885, 1510  theta_s 0.369097
+   83: 45648, 31668, 2795, 1177  theta_s 0.371025
+   84: 46038, 31908, 2833, 1106  theta_s 0.369097
+   85: 46161, 30925, 2740, 1109  theta_s 0.370382
+   86: 46387, 31844, 2876, 944  theta_s 0.370382
+   87: 45619, 31622, 2786, 1060  theta_s 0.374237
+   88: 45492, 31107, 2874, 970  theta_s 0.375201
+   89: 46050, 31577, 2865, 1385  theta_s 0.375522
+   90: 46240, 31411, 2860, 1241  theta_s 0.369419
+   91: 46497, 31670, 2923, 1465  theta_s 0.370382
+   92: 46005, 31347, 2831, 1022  theta_s 0.369097
+   93: 46199, 31348, 2614, 1253  theta_s 0.369097
+   94: 45447, 31577, 2958, 847  theta_s 0.370061
+   95: 46215, 31555, 2856, 995  theta_s 0.374237
+   96: 45162, 30969, 2790, 1135  theta_s 0.369097
+   97: 45679, 31520, 2785, 1128  theta_s 0.369097
+   98: 46468, 31234, 2825, 1078  theta_s 0.370061
+   99: 44829, 32073, 2858, 1134  theta_s 0.368776
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 14:26:09
+argv exp11_e2_strict.py

@@ -1,0 +1,130 @@
+E5 Table 2 pairwise certification with multiplicity control, exp14_e5_table2.py
+script sha256 82ea572045aeea4d211e854f0bd35ab42684d45b7f1b35a2e1081a9dd893b0a7
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+design E5 Table 2 pairwise certification design (multiplicity control)
+it certifies the accuracy-gap sign for all 36 system pairs with a family-wise multiplicity control
+master seed 20260707; split i uses the strict splitter numpy default_rng(20260707 + i) (imported from exp11_e2_strict.py); design draws at split i and labeled-size code c use default_rng([20260707, i, c]) (c = 0 for n = 2000 primary, c = 1 for n = 500 sensitivity), independent of the split rng, so --procs and split subsets change no drawn number
+splits run 0..99 (100); S 2000 design replications per split per n (canonical S = 2000 for real-data resampling)
+family: all 36 unordered system pairs (C(9,2) of the 9 systems bert-base, xlnet-base, roberta-base, bert-large, xlnet-large, roberta-large, bart-large, albert-xxlarge, distilbert); proxy f = roberta-large
+per-pair per-item difference vectors: Yd = 1{m1==truth} - 1{m2==truth} (true gap), gd against the old SNLI/MNLI label, ad against the anchor-half majority, fd against the proxy; truth = scoring-half 50-vote majority, anchor = anchor-half 50-vote majority, both within-half only under the strict tie rule; theta_pair = mean of Yd over the 3113-item universe, per split
+design N 2000 n in {2000, 500} m0 80, with replacement from the 3113-item universe; every pair estimated on the SAME drawn indices per replication so the 36 statistics are jointly resampled (dependence preserved for WY)
+methods (3): gold_only, fg, fg_ridge; a certification excludes 0 from the z interval in a consistent direction
+THREE SEPARATE columns: power = correct-direction certification rate on nonzero-gap pairs; coverage = rate the z interval covers the true gap theta; wrong_direction = rate the interval excludes 0 on the side OPPOSITE sign(theta); never collapsed into one number
+Westfall-Young step-down max-T (PRIMARY) at the primary n = 2000: per (split, method) the S design draws give the studentized statistics est/se; the null pivot pool q = (est - mean_s est)/se has jointly-resampled rows (dependence preserved); each of 100 observed studies (the first 100 draws, own row left out of its pool) gets WY step-down max-T adjusted p-values (reverse-cumulative max over the observed ordering, monotone enforced) with the plus-one finite-sample correction (count + 1)/(B + 1) on the resampled max-T exceedances (B = pool rows, the observed study counted as one of its own null replicates); a pair is certified if adjusted p < 0.05; Holm on the same two-sided NORMAL marginal p-values is the SENSITIVITY column; the unadjusted per-pair z test is reported alongside
+Holm interpretation: Holm controls the FWER under ARBITRARY dependence given VALID marginal p-values, so a Holm realized-FWER above 0.05 for a method is NOT a failure of Holm under dependence -- it indicates that method's normal-approximation MARGINAL p-values are MISCALIBRATED, namely the small-anchor non-normality of the same-data ridge z-statistic at m0 = 80 (the small-anchor t-correction result); the fg_ridge Holm number (about 0.171) is evidence of ridge marginal-p miscalibration, consistent with the small-anchor t-correction result, not of Holm breaking down. WY is PREFERRED because its resampled max-T null is drawn from the design's own joint distribution and is robust to that marginal miscalibration
+exact-null simulation (any FWER 0.05 claim requires it): the REAL crossed-design difference vectors of a strict split (rotated split null_idx mod 100), each shifted to exactly zero universe mean by a per-pair per-source constant; this imposes the global null (every method's estimand, gold_only -> E[gd], fg/fg_ridge -> E[ad], is exactly zero for all 36 pairs) while preserving the real item difficulty, the real cross-pair dependence (shared items), and the real cross-source error correlations (the shift changes no variance), so any certification is a genuine type-I error; 100 null datasets, S 500 design draws at n = 2000 each, 50 observed studies per dataset (leave-one-out max-T null pool); design draws seeded default_rng([20260707, 777, null_idx])
+scope of the realized-FWER claim: this exact-null simulation imposes the COMPLETE (global) null on all 36 pairs, so it validates GLOBAL-null (WEAK) FWER control only; a STRONG-FWER claim (control under every partial-null configuration) additionally requires the SUBSET-PIVOTALITY condition, which is STATED AS AN ASSUMPTION here, not proven. Accordingly the WY rates near 0.05 are reported as COMPATIBLE with 0.05 within Monte Carlo error (the per-method MC standard error is given below), not as exact finite-sample control
+realized family-wise error rate (share of observed studies with at least one certification, averaged over null datasets) +/- Monte Carlo standard error (between-dataset sample sd over sqrt of the 100 null datasets, each a share over 50 observed studies), per method:
+  gold_only: WY 0.0500 +/- 0.0028, Holm 0.0388 +/- 0.0028, unadjusted 0.5624 +/- 0.0067  (WY target 0.05, compatible with 0.05 within MC error; a Holm rate > 0.05 flags normal-approx marginal-p miscalibration, NOT Holm failure; unadjusted expected near 1)
+  fg: WY 0.0482 +/- 0.0030, Holm 0.0068 +/- 0.0011, unadjusted 0.5858 +/- 0.0071  (WY target 0.05, compatible with 0.05 within MC error; a Holm rate > 0.05 flags normal-approx marginal-p miscalibration, NOT Holm failure; unadjusted expected near 1)
+  fg_ridge: WY 0.0486 +/- 0.0029, Holm 0.1710 +/- 0.0057, unadjusted 0.7384 +/- 0.0059  (WY target 0.05, compatible with 0.05 within MC error; a Holm rate > 0.05 flags normal-approx marginal-p miscalibration, NOT Holm failure; unadjusted expected near 1)
+NO confirmatory near-tied subset: the 4 near-tied pairs (|median true gap| < 0.01) are NOT a confirmatory selection; all 36 pairs are reported and the near-zero pairs carry near_zero_exploratory = True
+billing and leakage discipline: method vote supplies are NOT equalized (they differ by design); votes each method touches per replication at the primary n:
+  gold_only: keys g_l; human votes touched 10000
+  fg: keys a_a, f_l, f_u, g_a, g_l; human votes touched 14400
+  fg_ridge: keys a_a, f_a, f_l, f_u, g_a, g_l; human votes touched 14400
+leakage check PASS on all 100 splits run (strict splitter, zero cross-half flow, imported from exp11_e2_strict.py)
+per-split true gaps and ties (split: ties anchor, ties scoring, min/median/max |true gap| over 36 pairs):
+    0: 53, 43, 0.0042/0.0331/0.1111
+    1: 40, 46, 0.0006/0.0308/0.1038
+    2: 44, 48, 0.0032/0.0312/0.1028
+    3: 43, 59, 0.0022/0.0313/0.1034
+    4: 39, 49, 0.0022/0.0329/0.1044
+    5: 41, 38, 0.0022/0.0324/0.1076
+    6: 48, 49, 0.0051/0.0313/0.1060
+    7: 34, 51, 0.0010/0.0304/0.1028
+    8: 41, 42, 0.0029/0.0326/0.1105
+    9: 42, 40, 0.0026/0.0307/0.1031
+   10: 42, 43, 0.0003/0.0307/0.1005
+   11: 44, 39, 0.0003/0.0332/0.0980
+   12: 45, 36, 0.0022/0.0299/0.1073
+   13: 46, 49, 0.0026/0.0289/0.1083
+   14: 55, 46, 0.0000/0.0318/0.0954
+   15: 49, 45, 0.0048/0.0310/0.1041
+   16: 49, 41, 0.0019/0.0305/0.1041
+   17: 43, 41, 0.0048/0.0307/0.1041
+   18: 42, 46, 0.0026/0.0328/0.1099
+   19: 41, 56, 0.0026/0.0334/0.1034
+   20: 45, 40, 0.0042/0.0316/0.1063
+   21: 45, 55, 0.0071/0.0320/0.1083
+   22: 51, 33, 0.0003/0.0326/0.1083
+   23: 53, 43, 0.0051/0.0341/0.1041
+   24: 41, 36, 0.0010/0.0315/0.1034
+   25: 51, 38, 0.0006/0.0308/0.1009
+   26: 54, 39, 0.0067/0.0345/0.1095
+   27: 41, 43, 0.0042/0.0288/0.1009
+   28: 45, 58, 0.0019/0.0341/0.1005
+   29: 46, 39, 0.0045/0.0344/0.1070
+   30: 47, 46, 0.0006/0.0286/0.1034
+   31: 37, 34, 0.0019/0.0315/0.1050
+   32: 47, 39, 0.0006/0.0296/0.1057
+   33: 53, 49, 0.0039/0.0323/0.1086
+   34: 34, 47, 0.0003/0.0307/0.1002
+   35: 48, 49, 0.0022/0.0332/0.1034
+   36: 36, 57, 0.0026/0.0308/0.0993
+   37: 37, 44, 0.0010/0.0304/0.1038
+   38: 51, 55, 0.0045/0.0304/0.1031
+   39: 40, 53, 0.0045/0.0294/0.1009
+   40: 42, 42, 0.0055/0.0326/0.1041
+   41: 54, 47, 0.0010/0.0329/0.1073
+   42: 53, 36, 0.0029/0.0329/0.0996
+   43: 49, 51, 0.0006/0.0344/0.1121
+   44: 40, 42, 0.0032/0.0302/0.1070
+   45: 43, 44, 0.0022/0.0304/0.1028
+   46: 43, 52, 0.0035/0.0347/0.1002
+   47: 44, 37, 0.0003/0.0313/0.1028
+   48: 46, 49, 0.0032/0.0305/0.1018
+   49: 46, 48, 0.0010/0.0284/0.1009
+   50: 35, 49, 0.0019/0.0318/0.1073
+   51: 50, 43, 0.0013/0.0329/0.1057
+   52: 45, 49, 0.0019/0.0308/0.1044
+   53: 37, 53, 0.0016/0.0347/0.1047
+   54: 35, 36, 0.0039/0.0331/0.1057
+   55: 44, 51, 0.0019/0.0299/0.1070
+   56: 47, 43, 0.0039/0.0320/0.1089
+   57: 43, 48, 0.0048/0.0316/0.1015
+   58: 42, 34, 0.0016/0.0323/0.1063
+   59: 47, 43, 0.0003/0.0326/0.1031
+   60: 45, 50, 0.0058/0.0341/0.1095
+   61: 48, 44, 0.0000/0.0299/0.1054
+   62: 46, 48, 0.0006/0.0315/0.1070
+   63: 47, 35, 0.0045/0.0305/0.1066
+   64: 46, 46, 0.0013/0.0334/0.1092
+   65: 40, 47, 0.0013/0.0328/0.1047
+   66: 46, 50, 0.0006/0.0331/0.1028
+   67: 60, 43, 0.0035/0.0300/0.1002
+   68: 53, 41, 0.0058/0.0329/0.1015
+   69: 47, 41, 0.0003/0.0326/0.1057
+   70: 40, 51, 0.0000/0.0355/0.0986
+   71: 39, 40, 0.0029/0.0332/0.1102
+   72: 36, 42, 0.0026/0.0299/0.1079
+   73: 56, 44, 0.0006/0.0304/0.1095
+   74: 38, 51, 0.0055/0.0350/0.1050
+   75: 47, 44, 0.0061/0.0320/0.1083
+   76: 35, 45, 0.0016/0.0299/0.1102
+   77: 40, 42, 0.0039/0.0369/0.1076
+   78: 53, 42, 0.0055/0.0323/0.1047
+   79: 50, 55, 0.0026/0.0357/0.1012
+   80: 46, 52, 0.0032/0.0305/0.1015
+   81: 49, 54, 0.0003/0.0358/0.1108
+   82: 57, 47, 0.0045/0.0299/0.1047
+   83: 45, 45, 0.0000/0.0321/0.1034
+   84: 43, 48, 0.0026/0.0344/0.1015
+   85: 44, 50, 0.0042/0.0336/0.1108
+   86: 39, 43, 0.0003/0.0307/0.1089
+   87: 42, 52, 0.0042/0.0324/0.1086
+   88: 38, 49, 0.0019/0.0328/0.1034
+   89: 50, 56, 0.0022/0.0313/0.1086
+   90: 47, 51, 0.0000/0.0286/0.1034
+   91: 56, 36, 0.0042/0.0332/0.1102
+   92: 42, 53, 0.0019/0.0323/0.1057
+   93: 50, 42, 0.0010/0.0313/0.1086
+   94: 34, 45, 0.0032/0.0312/0.1076
+   95: 38, 34, 0.0006/0.0283/0.0996
+   96: 43, 46, 0.0003/0.0316/0.1102
+   97: 47, 41, 0.0039/0.0312/0.1025
+   98: 43, 41, 0.0048/0.0318/0.1047
+   99: 45, 40, 0.0006/0.0341/0.1041
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 15:04:55
+argv exp14_e5_table2.py

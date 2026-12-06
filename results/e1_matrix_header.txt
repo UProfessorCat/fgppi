@@ -1,0 +1,14 @@
+script: exp10_e1_matrix.py
+script_sha256: 1f1e6b6c7b68025b8c37921a9cae9ce7cbe997b9f73725de0040b8b2344e1c52
+estimators_py_sha256: 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+design: E1 simulation matrix, 82 cells (77 Monte Carlo, 5 exact enumeration)
+master_seed: 20260707
+seeding: numpy SeedSequence(20260707).spawn(82), one child per cell in the fixed cell-listing order
+S: 10000 (B1 cells EXACT enumeration; MC cross-check rides in the B1 n=16 cell at the same S)
+cells_total: 82 (77 Monte Carlo + 5 B1 EXACT)
+cells_run: 82 ids=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81]
+sigma_ref_B2: 0.1405987198 (pin 0.14060)
+rows: 1535
+timestamp_utc: 2026-07-21T21:07:02.911737+00:00
+numpy: 2.4.4
+python: 3.12.13

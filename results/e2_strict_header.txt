@@ -1,0 +1,137 @@
+E2 strict ChaosNLI runner, exp11_e2_strict.py
+script sha256 0c3d3924ac8192adc409106b605f392411c8ab3fc5aea04c659f073f23750d57
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+design E2 strict ChaosNLI design
+master seed 20260707; split i uses numpy default_rng(20260707 + i)
+splits run 0..99 (100)
+replications per split S 2000 (canonical S = 2000)
+design N 2000 n 300 m0 80, with replacement from the 3113 item universe
+proxies roberta-large, bert-base
+estimand theta_s: share of items whose scoring half 50 vote majority is entailment, judged within the split
+tie rule: within half argmax; tie -> fair coin default_rng([split_seed, item_index, half]) with half 0 anchor, 1 scoring, uniform over tied labels
+billing: old label 5 votes, anchor label 50 votes, model predictions 0; row budget 5900 votes, asserted equal across arms at every replication
+t_primary variant: t quantile at df m0/2 - 1 = 39 (quantile 2.022647) for arms fg, fg_composite, fg_ridge; EXPLORATORY sensitivity: the t rule is a pre-specified primary only at m0 in {25, 50}, so every t_primary row in e2_strict.csv and e2_strict_summary.csv is exploratory and decides nothing; all arms report the z variant
+post_selection_guard is est_fg_full3, comparison only
+arms (16): gold_only, anchor_only, ppi, ppi_anchor, ppi_pp, calib, rg, rg_anchor, fg, fg_l21, fg_full, post_selection_guard, ppi_anchor_tuned, fg_ridge, fg_crossfit, fg_composite
+per arm declared keys and votes read per replication:
+  gold_only: keys g_l; votes read 1500 of billed 5900
+  anchor_only: keys a_a; votes read 4000 of billed 5900
+  ppi: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  ppi_anchor: keys a_a, f_a, f_u; votes read 4000 of billed 5900
+  ppi_pp: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  calib: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  rg: keys f_l, f_u, g_l; votes read 1500 of billed 5900
+  rg_anchor: keys a_a, f_a, f_u; votes read 4000 of billed 5900
+  fg: keys a_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_l21: keys a_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_full: keys a_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  post_selection_guard: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  ppi_anchor_tuned: keys a_a, f_a, f_u; votes read 4000 of billed 5900
+  fg_ridge: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_crossfit: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+  fg_composite: keys a_a, f_a, f_l, f_u, g_a, g_l; votes read 5900 of billed 5900
+leakage check PASS on all 100 splits run
+tie counts per split (split: anchor, scoring):
+    0: 53, 43  theta_s 0.371346
+    1: 40, 46  theta_s 0.365243
+    2: 44, 48  theta_s 0.376807
+    3: 43, 59  theta_s 0.362673
+    4: 39, 49  theta_s 0.372310
+    5: 41, 38  theta_s 0.371667
+    6: 48, 49  theta_s 0.372952
+    7: 34, 51  theta_s 0.370061
+    8: 41, 42  theta_s 0.372310
+    9: 42, 40  theta_s 0.371346
+   10: 42, 43  theta_s 0.369097
+   11: 44, 39  theta_s 0.374558
+   12: 45, 36  theta_s 0.371025
+   13: 46, 49  theta_s 0.373595
+   14: 55, 46  theta_s 0.375843
+   15: 49, 45  theta_s 0.368776
+   16: 49, 41  theta_s 0.371988
+   17: 43, 41  theta_s 0.368134
+   18: 42, 46  theta_s 0.371988
+   19: 41, 56  theta_s 0.370704
+   20: 45, 40  theta_s 0.370382
+   21: 45, 55  theta_s 0.368134
+   22: 51, 33  theta_s 0.367491
+   23: 53, 43  theta_s 0.367491
+   24: 41, 36  theta_s 0.369740
+   25: 51, 38  theta_s 0.373916
+   26: 54, 39  theta_s 0.366849
+   27: 41, 43  theta_s 0.369097
+   28: 45, 58  theta_s 0.370704
+   29: 46, 39  theta_s 0.366206
+   30: 47, 46  theta_s 0.366527
+   31: 37, 34  theta_s 0.369419
+   32: 47, 39  theta_s 0.371025
+   33: 53, 49  theta_s 0.369097
+   34: 34, 47  theta_s 0.370704
+   35: 48, 49  theta_s 0.369097
+   36: 36, 57  theta_s 0.373595
+   37: 37, 44  theta_s 0.371346
+   38: 51, 55  theta_s 0.371667
+   39: 40, 53  theta_s 0.369419
+   40: 42, 42  theta_s 0.369740
+   41: 54, 47  theta_s 0.371988
+   42: 53, 36  theta_s 0.370382
+   43: 49, 51  theta_s 0.365243
+   44: 40, 42  theta_s 0.373273
+   45: 43, 44  theta_s 0.365564
+   46: 43, 52  theta_s 0.371025
+   47: 44, 37  theta_s 0.367812
+   48: 46, 49  theta_s 0.369097
+   49: 46, 48  theta_s 0.367170
+   50: 35, 49  theta_s 0.372952
+   51: 50, 43  theta_s 0.370704
+   52: 45, 49  theta_s 0.371988
+   53: 37, 53  theta_s 0.369740
+   54: 35, 36  theta_s 0.369740
+   55: 44, 51  theta_s 0.373273
+   56: 47, 43  theta_s 0.371667
+   57: 43, 48  theta_s 0.366206
+   58: 42, 34  theta_s 0.368134
+   59: 47, 43  theta_s 0.368776
+   60: 45, 50  theta_s 0.371346
+   61: 48, 44  theta_s 0.376164
+   62: 46, 48  theta_s 0.373595
+   63: 47, 35  theta_s 0.370704
+   64: 46, 46  theta_s 0.371346
+   65: 40, 47  theta_s 0.368455
+   66: 46, 50  theta_s 0.367170
+   67: 60, 43  theta_s 0.370382
+   68: 53, 41  theta_s 0.366849
+   69: 47, 41  theta_s 0.369419
+   70: 40, 51  theta_s 0.367170
+   71: 39, 40  theta_s 0.369419
+   72: 36, 42  theta_s 0.369740
+   73: 56, 44  theta_s 0.365564
+   74: 38, 51  theta_s 0.371346
+   75: 47, 44  theta_s 0.371346
+   76: 35, 45  theta_s 0.369740
+   77: 40, 42  theta_s 0.372952
+   78: 53, 42  theta_s 0.370382
+   79: 50, 55  theta_s 0.377128
+   80: 46, 52  theta_s 0.372952
+   81: 49, 54  theta_s 0.370061
+   82: 57, 47  theta_s 0.369097
+   83: 45, 45  theta_s 0.371025
+   84: 43, 48  theta_s 0.369097
+   85: 44, 50  theta_s 0.370382
+   86: 39, 43  theta_s 0.370382
+   87: 42, 52  theta_s 0.374237
+   88: 38, 49  theta_s 0.375201
+   89: 50, 56  theta_s 0.375522
+   90: 47, 51  theta_s 0.369419
+   91: 56, 36  theta_s 0.370382
+   92: 42, 53  theta_s 0.369097
+   93: 50, 42  theta_s 0.369097
+   94: 34, 45  theta_s 0.370061
+   95: 38, 34  theta_s 0.374237
+   96: 43, 46  theta_s 0.369097
+   97: 47, 41  theta_s 0.369097
+   98: 43, 41  theta_s 0.370061
+   99: 45, 40  theta_s 0.368776
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 14:11:08
+argv exp11_e2_strict.py

@@ -1,0 +1,31 @@
+E8 slope behind 'when the gold labels help', exp18_e8_slope.py
+script sha256 202b4bebd749c030bbaa6a51c9cc1f755769eeaddc4fa752458a5ae1308022cc
+data chaosNLI_snli.jsonl sha256 99f9015ddda7d85f66a087452bc30d53974314fe27e7d589e2f41ad44bd509c1
+data chaosNLI_mnli_m.jsonl sha256 8eb49b589488e7b1a9ec95fb8a864bd50f0509b4f808eed0aed3f8167617664d
+data model_predictions_for_snli_mnli.json sha256 7c788bb9df6917f56a99a3bbf19c307bf2d02ad14d8f02537338b7bfb629bb53
+data CIFAR-10_human.pt sha256 873e69c39cb9b5e97fb6bae2d60bb59b38a5cbc31d2b868f7903dcb2b9dd2310
+data summeval_fields.jsonl sha256 457932931bf7e9ffba9bc91db4769980458846cf64e0cacb98ea3de0108b27ee
+data summeval judge_cache.jsonl sha256 b09eaa145172c51188f0f91e39763b475c0f679b1c973992ffa54bb8494150c6
+data chaosnli_judge_cache.jsonl sha256 2c512e7c647d9c2701de8566252a4042ba9ee84ae3fa5292cffee3901a32795e
+no resampling: moments are taken over the full item set (divide by the item count)
+slope = Cov(a-f, g-f) / Var(g-f); threshold = (1 + m0/n) / 2
+checks: slope from three variances and the exact 0/1 link to the share agree to 1e-9 in every row
+plug-in half-widths use z = 1.96; result-file half-widths are medians over replications (and over splits for ChaosNLI, over rotations for CIFAR-10N and SummEval)
+CIFAR-10N: swapped role pairs have slopes that add to one, so the median over the six assignments is 0.5 by construction; read the range
+CIFAR-10N ran no PPI on anchor, so its result-file column for that method says 'not run'
+
+summary (dataset | proxy | coding | ...):
+chaosnli | roberta-large | entailment | units 100 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5043 p05 0.4902 p95 0.5197 min 0.4766 max 0.5229 | units above threshold 0 | share median 0.5125 min 0.4842 max 0.5308 | E[g]-E[f] median +0.0241 | plug-in half-width fg 0.1084 (result file 0.108066), ppi_anchor 0.0968 (result file 0.096748)
+chaosnli | claude-haiku-4-5-20251001 | entailment | units 100 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.4028 p05 0.3860 p95 0.4181 min 0.3762 max 0.4250 | units above threshold 0 | share median 0.4112 min 0.3841 max 0.4332 | E[g]-E[f] median +0.0242 | plug-in half-width fg 0.1082 (result file 0.108017), ppi_anchor 0.0866 (result file 0.086169)
+cifar10n | all | plane | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4807 p95 0.5193 min 0.4785 max 0.5215 | units above threshold 0 | share median 0.5000 min 0.4784 max 0.5216 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0490 (result file 0.047739), ppi_anchor 0.0414 (result file not run)
+cifar10n | all | auto | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4871 p95 0.5129 min 0.4870 max 0.5130 | units above threshold 0 | share median 0.5000 min 0.4871 max 0.5129 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0560 (result file 0.054912), ppi_anchor 0.0468 (result file not run)
+cifar10n | all | bird | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4841 p95 0.5159 min 0.4819 max 0.5181 | units above threshold 0 | share median 0.5000 min 0.4818 max 0.5182 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0515 (result file 0.050999), ppi_anchor 0.0436 (result file not run)
+cifar10n | all | cat | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4909 p95 0.5091 min 0.4905 max 0.5095 | units above threshold 0 | share median 0.5000 min 0.4905 max 0.5095 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0563 (result file 0.055449), ppi_anchor 0.0483 (result file not run)
+cifar10n | all | deer | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4785 p95 0.5215 min 0.4779 max 0.5221 | units above threshold 0 | share median 0.5000 min 0.4776 max 0.5224 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0525 (result file 0.051483), ppi_anchor 0.0450 (result file not run)
+cifar10n | all | dog | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4818 p95 0.5182 min 0.4795 max 0.5205 | units above threshold 0 | share median 0.5000 min 0.4796 max 0.5204 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0568 (result file 0.055855), ppi_anchor 0.0482 (result file not run)
+cifar10n | all | frog | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4878 p95 0.5122 min 0.4865 max 0.5135 | units above threshold 0 | share median 0.5000 min 0.4867 max 0.5133 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0463 (result file 0.045012), ppi_anchor 0.0393 (result file not run)
+cifar10n | all | horse | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4881 p95 0.5119 min 0.4879 max 0.5121 | units above threshold 0 | share median 0.5000 min 0.4880 max 0.5120 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0448 (result file 0.044098), ppi_anchor 0.0379 (result file not run)
+cifar10n | all | ship | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4875 p95 0.5125 min 0.4865 max 0.5135 | units above threshold 0 | share median 0.5000 min 0.4865 max 0.5135 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0421 (result file 0.041902), ppi_anchor 0.0356 (result file not run)
+cifar10n | all | truck | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4800 p95 0.5200 min 0.4795 max 0.5205 | units above threshold 0 | share median 0.5000 min 0.4795 max 0.5205 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0515 (result file 0.050983), ppi_anchor 0.0433 (result file not run)
+cifar10n | all | animal | units 6 | N n m0 2000 300 80 | threshold 0.6333 | slope median 0.5000 p05 0.4698 p95 0.5302 min 0.4656 max 0.5344 | units above threshold 0 | share median 0.5000 min 0.4656 max 0.5344 | E[g]-E[f] median +0.0000 | plug-in half-width fg 0.0615 (result file 0.060832), ppi_anchor 0.0518 (result file not run)
+summeval | claude-haiku-4-5-20251001 | consistency >= 4 | units 3 | N n m0 1000 300 100 | threshold 0.6667 | slope median 0.1679 p05 0.1576 p95 0.1755 min 0.1565 max 0.1763 | units above threshold 0 | share median 0.0997 min 0.0984 max 0.1011 | E[g]-E[f] median -0.3050 | plug-in half-width fg 0.1351 (result file 0.134886), ppi_anchor 0.0637 (result file 0.063113)

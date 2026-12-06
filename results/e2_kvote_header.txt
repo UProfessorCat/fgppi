@@ -1,0 +1,16 @@
+E2 fixed-m0 label-quality sensitivity diagnostic, k-vote rows, exp11_e2_strict.py
+script sha256 0c3d3924ac8192adc409106b605f392411c8ab3fc5aea04c659f073f23750d57
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+design E2 strict ChaosNLI design
+this module is the fixed-m0 label-quality sensitivity diagnostic; it does not certify the fixed-4000 Table 1; the primary fixed-budget table is e2_table1.csv
+splits run 0..99 (100), S 2000 per split per k per proxy (canonical S = 2000)
+k grid [5, 10, 25, 50] anchor votes; the anchor label of an item is the majority of the FIRST k votes of its anchor half under the split permutation, same tie rule and same coin seed (split_seed, item_index, half 0) as the k = 50 anchor
+same splits as the prevalence block: split i seeds numpy default_rng(20260707 + i); k-vote resampling stream default_rng([20260707, split_index, k]), independent of the split rng, so the prevalence outputs are unchanged
+design N 2000 n 300 m0 80, with replacement from the 3113 item universe; estimand theta_s as in the prevalence block; z intervals
+SAME-SUPPLY semantics: equal-provision billing means same base information supply; every arm in a row is handed the same data dict and billed identically (old label 5 votes, k-vote anchor label k votes, model predictions 0), recomputed and asserted at every replication; row budget 5*300 + 5*80 + k*80 votes; no strict cost-matched claim rides on these rows
+arms (5): anchor_only, fg, fg_ridge, fg_crossfit, fg_composite
+leakage check PASS on all 100 splits run
+per-split k = 50 anchor labels asserted identical to the split's anchor majorities
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 14:26:09
+argv exp11_e2_strict.py

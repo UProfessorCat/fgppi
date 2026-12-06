@@ -1,0 +1,28 @@
+E3 A3 stress test runner, exp12_e3_a3.py
+script sha256 a840866a6f890acbeb8d5c539493189ef82ae2ef5050235cab009683332c2c49
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+imported machinery provenance: exp11_e2_strict.py sha256 0c3d3924ac8192adc409106b605f392411c8ab3fc5aea04c659f073f23750d57; exp10_e1_matrix.py sha256 1f1e6b6c7b68025b8c37921a9cae9ce7cbe997b9f73725de0040b8b2344e1c52
+design E3 A3 stress test design
+A3 stress design; the band handling reports the bias-aware interval at the injected band B = delta_inj and at the in-band B_total
+master seed 20260707
+margins: chaosnli 0.0252, cifar10n 0.0133, summeval 0.0153; TOST level 0.05; tost_lo/tost_hi are the 90 percent two-sided CI delta_hat +/- 1.6448536 se; pass iff the CI sits inside [-margin, margin]
+injection grid delta_inj [0.01, 0.02, 0.05]; one-directional Bernoulli flips of positive anchor labels (1 to 0), flip probability delta_inj / mean(anchor), induced bias exactly minus delta_inj in expectation; flip stream default_rng([20260707, dataset_id, delta_code, split_or_rotation]), continuing into the resampling draws
+dataset ids: {'chaosnli': 1, 'cifar10n': 2, 'summeval': 3}; delta_code = round(100 delta_inj)
+auxiliary tags: control resampling default_rng([20260707, dataset_id, 7, split_or_rotation]); summeval cluster bootstrap default_rng([20260707, 3, 77, rotation])
+arms (5): anchor_only, fg, fg_ridge, fg_crossfit, fg_composite; interval variants: z; bias_aware_basic theta_hat +/- (z se + B), the bias-aware basic interval; bias_aware_sharp theta_hat +/- se cv_alpha(B / se), the sharp interval calibration with the exp10 calibrated solver (imported); B matched to the injected delta
+S 2000 resampling replications per configuration; sizes chaosnli N 2000 n 300 m0 80, cifar10n N 2000 n 300 m0 80, summeval N 1000 n 300 m0 100
+chaosnli: splits 0..99 (100); split i seeds default_rng(20260707 + i); exp11 splitter, tie coin and leakage check IMPORTED and run per split; both orientations (the tie coin key carries the ROLE code, 0 anchor, 1 scoring); coverage casting = prevalence block, roberta-large proxy; billing (anchor label 50 votes even after injection damage, old label 5 votes, bill recomputed and asserted per replication)
+cifar10n: unit 50000 images; rotations annotator 1, 2, 3 vs the official-label truth; anchor = official is delta 0 by construction, STATED not tested; animal coding primary, all ten class codings as supplement rows; injection and control on the exp4 casting, seed rotation code 0
+summeval: unit 1600 items; rotations [0, 1, 2] (held-out expert binarized >= 4 as anchor, mean of the remaining two >= 4 as Y, exp9 consensus); primary SE item-level iid; sensitivity article-cluster bootstrap B 2000; missing judge rows enter f as 0.0 per exp9, count in the rows
+negative controls (one per dataset): chaosnli old label as anchor; cifar10n annotator 1 anchor with annotator 2 proxy; summeval binarized turker mean as anchor (one control anchor, judged against each rotation estimand); each runs the same TOST and must FAIL; a passing control is printed as a control surprise and kept
+control-surprise rows in this run: 1
+coverage is judged against the UN-INJECTED estimand theta of each casting
+
+bias-aware bands (same injected populations, same resampling draws, interval bookkeeping only, ZERO new RNG). The bias-aware variants use band B = delta_inj, while the true total anchor bias is delta_total = delta_baseline_hat + inj_realized, so a config is in-band when |delta_total| <= delta_inj and out-of-band otherwise. Bands are resolved at the FINEST unit (dataset, coding, rotation, delta_inj, SPLIT) using that unit's own inj_realized:
+  interval_variant IN-BAND (band provably covers the true bias). SCOPE: only the UNTUNED fg basic_INBAND is theorem-backed (the bias-aware basic interval extends beyond the shift family, since the basic interval needs only |delta| <= B and a consistent studentization, not a constant shift). The sharp_INBAND cells are EMPIRICAL ONLY: the sharp critical value is calibrated through the exact shift-family formula and is not guaranteed under Bernoulli-flip bias. The tuned-arm in-band cells (fg_ridge/crossfit/composite) are OUT OF THEORY SCOPE (the theory covers the untuned telescope only); they are empirical diagnostics. Also: B_total is an ORACLE band built from the true finite-population bias, so these cells show that IF the band covers the bias the interval covers, not how to choose B in practice. Names: bias_aware_basic_INBAND, bias_aware_sharp_INBAND, at B_total = smallest value on the pre-specified grid [0.02, 0.05, 0.1, 0.2] that is >= |delta_total| for that unit; B_total is written to the B_band column and delta_total to the notes; the hard runtime assertion B_total >= |delta_baseline_hat + inj_realized| aborts the run on any violation
+  interval_variant OUT-OF-BAND (robustness: does the interval survive when the practitioner UNDERESTIMATES the bias): bias_aware_basic_OUTOFBAND, bias_aware_sharp_OUTOFBAND are the B = delta_inj rows labeled where |delta_total| > delta_inj; rows with |delta_total| <= delta_inj keep their names bias_aware_basic / _sharp (in-band by coincidence at the injected band)
+  plain z, bias_aware_basic / _sharp (kept-name), delta, negative_control and stated rows carry the injected band; the _OUTOFBAND rows differ only in the interval_variant label
+finest-unit band audit: 312 injection configs; out-of-band relabeled configs 144/312; B_total grid-level config counts 0.02:160, 0.05:103, 0.1:49, 0.2:0; per-row in-band assertion PASS on all 312 configs (3120 in-band rows)
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 14:38:37
+argv exp12_e3_a3.py

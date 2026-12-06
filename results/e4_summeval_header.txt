@@ -1,0 +1,35 @@
+E4 SummEval three-estimand runner, exp13_e4_summeval.py
+script sha256 271c57ea2552487baa12e2d5e9ca870a3c11c4d1ae8d1fc74f73d0ce70c224c2
+estimators.py sha256 893bd7e2889c98bab68a3a621f15350f0f69af956b71e3411f6ab45159543f81
+exp9_summeval.py sha256 da37f74e0d68e7b3987fe86d7b9840cf20afef442d577501b52ddfb5f7d26b4b
+judge_cache.py sha256 625df9595796b70bbd44d5ffd9c87a155851894e2d1c4ccf04792e8623cfe6c9
+summeval_build.py sha256 7903c6973fca020f5fc83521d094fe9091029926fcb20bea31b8615a3e82dbb0
+field data summeval_fields.jsonl sha256 457932931bf7e9ffba9bc91db4769980458846cf64e0cacb98ea3de0108b27ee
+judge cache judge_cache.jsonl sha256 b09eaa145172c51188f0f91e39763b475c0f679b1c973992ffa54bb8494150c6
+design E4 SummEval three-estimand design
+three estimands, expert role rotation, parser v2, three judge models from the judge caches
+universe 1600 article-system pairs (100 articles x 16 systems, complete grid asserted); consistency dimension; exp9 binarizations at threshold 4.0
+models run: claude-haiku-4-5-20251001, claude-sonnet-5, claude-opus-4-8 (primary first; robustness arms all fully reported, never selected on results)
+rotations run: 0, 1, 2 (rotation r holds out expert r as the anchor; Y = 1 if the mean of the other two experts >= 4, the exp9 consensus; g = turker mean >= 4; f = judge score >= 4 under parser v2)
+parser v2: the LEADING-TOKEN rule; the response's first whitespace-delimited token must be exactly one digit 1 to 5; any text BEFORE the first digit token makes the response MISSING; explanation AFTER a valid leading digit token does not invalidate it; the strict single-token reading ('exact digit match', the whole stored answer exactly one digit) is reported as a diagnostic only, not used for analysis; on the shipped first-token cache it coincides with the leading-token rule by construction; both counts are reported below and the ANALYSIS uses the leading-token rule
+missing counts per model (of 1600): leading-token missing (the analysis rule), strict single-token missing (reported only), and the parser v1 (first digit anywhere, the exp9 parser) to v2 reclassification delta:
+  claude-haiku-4-5-20251001: v2 leading-token missing 0, strict single-token missing 0, v1-parsable reclassified missing under v2 0, post-drop universe 1600
+  claude-sonnet-5: v2 leading-token missing 18, strict single-token missing 18, v1-parsable reclassified missing under v2 0, post-drop universe 1582
+  claude-opus-4-8: v2 leading-token missing 0, strict single-token missing 0, v1-parsable reclassified missing under v2 0, post-drop universe 1600
+missing policy: rows with missing judge output are dropped symmetrically across arms (one shared data dict per replicate, model, and rotation); the post-drop rows are the finite universe of that model's analysis and theta is computed on it, so the drop count is identical across arms by construction and the target is attainable for every arm; under the leading-token rule the drops are 0, 18, 0 of 1600 rows for the three models in fixed order, small, outcome-enriched but immaterial (shift below 0.005)
+theta per model and rotation (post-drop universe):
+  claude-haiku-4-5-20251001: rot 0 0.901250, rot 1 0.902500, rot 2 0.895625  (post-drop universe 1600)
+  claude-sonnet-5: rot 0 0.903287, rot 1 0.904551, rot 2 0.897598  (post-drop universe 1582)
+  claude-opus-4-8: rot 0 0.901250, rot 1 0.902500, rot 2 0.895625  (post-drop universe 1600)
+SAME-DESIGN, DIFFERENT-COMPLETE-CASE-TARGET: the three models share the exp9 design but NOT one estimand. Sonnet drops 18 rows and those drops are INFORMATIVE -- the dropped rows' expert-truth positive rate is about 0.7222 versus about 0.9018 on the retained rows (per rotation rot 0 0.7222 vs 0.9033, rot 1 0.7222 vs 0.9046, rot 2 0.7222 vs 0.8976) -- so sonnet's estimand-(i) target is the FIXED-1582 COMPLETE-CASE share, labeled i_fixed_1582_completecase, and is model-specific complete-case robustness, NOT a same-estimand comparison against haiku or opus. Haiku and opus keep the full 1600 rows (label i_fixed_1600). Haiku is the PRIMARY analysis. The per-row post_drop_universe column (1600/1582/1600) makes each row's target size explicit.
+i_common1582_sensitivity: to recover a genuine same-estimand three-model comparison, all three models are ALSO restricted to the common complete-case universe (the 1582 rows every model retains, here sonnet's retained rows) and estimand (i) is recomputed there; on this common universe theta is one number per rotation shared by all three models (rot 0 0.903287, rot 1 0.904551, rot 2 0.897598); these rows carry estimand label i_common1582_sensitivity and post_drop_universe 1582
+estimand (i) fixed-1600: the exp9 row-iid design N 1000 n 300 m0 100 with replacement, S 2000 (canonical S = 2000), z intervals, finite-set coverage against the rotation's theta; this row-iid block DOUBLES as the labeled row-iid control for estimands (ii) and (iii) and certifies nothing about new articles or systems
+estimand (ii) new articles: article-cluster bootstrap, B 2000 (canonical B = 2000); per replicate the 100 articles are resampled with replacement keeping all 16 systems per drawn article, the model's missing induced cells are dropped, ONE (N, n, m0) sample is drawn inside the resampled universe, and each arm's point estimate is recorded; the percentile interval (2.5, 97.5) over the B replicates is the interval; covered = original-universe theta inside it
+estimand (iii) new articles and systems: two-way pigeonhole cluster bootstrap, B 2000; articles and systems resampled independently with replacement, induced cells taken, then as in (ii); the estimand (ii) run doubles as the one-way labeled control for this crossed claim
+seeds: replicate b of estimand e uses numpy default_rng([20260707, e, b]), e in {2, 3}; the pin is extended to estimand (i) with e = 1 and to the i_common1582_sensitivity block with e = 4, b the replication index; draw order inside a replicate: article indices, (iii only) system indices, then per model in fixed order the N unlabeled, n labeled, m0 anchor indices; rotations share the sample, so --procs and subset runs change no drawn number
+csv reading notes: for the row-iid estimands (i_fixed_1600, i_fixed_1582_completecase, i_common1582_sensitivity) the point column is the mean estimate, ci_lo/ci_hi are the MEDIAN per-replication interval endpoints, and covered is the coverage rate; for (ii) and (iii) point is the median replicate estimate, ci_lo/ci_hi the percentile bounds, covered the 0/1 flag, and hw half the interval length; the per-row post_drop_universe column gives that row's target size (1600/1582/1600 for the fixed rows, 1582 for the common block)
+arms (10): anchor_only, ppi_anchor, fg, fg_full, post_selection_guard, fg_ridge, fg_crossfit, fg_composite, gold_only, ppi
+post_selection_guard is est_fg_full3, comparison only; gold_only and ppi are the biased-gold references (they treat the turker aggregate as truth)
+numpy 2.4.4, python 3.12.13
+timestamp 2026-07-21 14:39:10
+argv exp13_e4_summeval.py
