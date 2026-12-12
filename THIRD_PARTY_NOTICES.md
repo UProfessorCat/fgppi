@@ -74,17 +74,21 @@ governed by the terms recorded here.
   of the original reply. When valid, that token is 1-5 for SummEval or
   e/n/c for ChaosNLI. The 18 SummEval records and 30 ChaosNLI records
   whose first token is not a valid label retain that first token and are
-  treated as missing by the existing parsers. All text after the first
+  treated as missing by the leading-token parser. All text after the first
   token has been removed. This preserves exactly the outputs and
-  missingness of the leading-token parser, the rule used for every
-  analysis in the paper. It does not preserve the historical
-  whole-response diagnostics (the strict single-token reading and the
-  v1 first-letter-anywhere parser applied to full replies), which
-  cannot be recovered from the shipped caches; on the shipped caches
-  those readings operate on the first token only, and the strict
-  reading was verified directly to coincide with the leading-token
-  rule there, because every accepted leading token is a bare single
-  label.
+  missingness of the leading-token parser, the rule used for the judge
+  analyses of E4, E6, and E8. The SummEval part of E3 and the SummEval
+  judge premise read the first digit of the answer instead
+  (`judge_scores` in `exp9_summeval.py`); they use only the Haiku
+  records, each of whose 1,600 stored answers is a single digit, so
+  their labels are also unchanged. Keeping only the first token does not
+  preserve the historical whole-response diagnostics (the strict
+  single-token reading and the v1 first-letter-anywhere parser applied
+  to full replies), which cannot be recovered from the shipped caches;
+  on the shipped caches those readings operate on the first token only,
+  and the strict reading was verified directly to coincide with the
+  leading-token rule there, because every accepted leading token is a
+  bare single label.
 - The caches are shipped so the analysis runs offline with no API key.
   They are derived model outputs used as the paper's proxy/judge, not a
   dataset introduced by this paper. The model names are third-party model

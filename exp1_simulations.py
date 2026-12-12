@@ -1,9 +1,11 @@
 """Experiment 1. Simulation study over three estimand classes.
 
-Five blocks. Block A sweeps the parameter gamma for the mean estimand.
+Six blocks. Block A sweeps the parameter gamma for the mean estimand.
 Block B sweeps the anchor size. Block C sweeps the labeled sample
 size. Block D covers win rates. Block E covers the regression slope.
-Every block includes the anchor-based comparator arms.
+Block F is one row, fg_t25, which the paper does not use. Blocks A
+to D include the comparator arm ppi_anchor; A, B, and D also include
+anchor_only.
 
 Output goes to results/simulations.csv.
 Run from the fgppi folder: python3 exp1_simulations.py

@@ -30,7 +30,7 @@ OUT = os.path.join(HERE, "figures")
 os.makedirs(OUT, exist_ok=True)
 
 # Serif body font and STIX math to match the Times-set paper; all text
-# is >= 8pt at the final size and the figures are included unscaled.
+# is >= 9pt at the final size and the figures are included unscaled.
 plt.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
@@ -307,14 +307,14 @@ def figure_schematic():
         T(X_MEAN, y, mean, color=col)
     ax.plot([0.05, W - 0.05], [1.615, 1.615], color=INK, lw=0.6)
 
-    # key for the squares (8 pt), right under the grid
+    # key for the squares (9 pt), right under the grid
     yk = 1.51
     ax.add_patch(Rectangle((1.13, yk - 0.045), 0.09, 0.09, fc="#444444",
                            ec="#444444", lw=0.6))
-    T(1.26, yk, "recorded", ha="left", fontsize=8, color=GRAY)
+    T(1.26, yk, "recorded", ha="left", fontsize=9, color=GRAY)
     ax.add_patch(Rectangle((1.86, yk - 0.045), 0.09, 0.09, fc="none",
                            ec="#666666", lw=0.6, ls=(0, (1.2, 1.2))))
-    T(1.99, yk, "not recorded", ha="left", fontsize=8, color=GRAY)
+    T(1.99, yk, "not recorded", ha="left", fontsize=9, color=GRAY)
 
     # ------------------------------------------------------------ number line
     XF, XG, XT = 0.45, 1.68, 2.88            # E[f], E[g], theta (schematic)
@@ -335,7 +335,7 @@ def figure_schematic():
     T(XF, 0.21, "proxy mean", color=GRAY)
     T(XG, 0.21, "PPI", color=BLUE, fontweight="bold")
     T(XT, 0.21, "FG-PPI", color=ORANGE, fontweight="bold")
-    T(XT, 0.06, "(Assumption 1)", color=ORANGE, fontsize=8)
+    T(XT, 0.06, "(Assumption 1)", color=ORANGE, fontsize=9)
 
     # the gold bias as a signed step from theta to E[g] (negative here),
     # opposite in direction to the gold bias correction above

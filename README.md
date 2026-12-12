@@ -84,9 +84,16 @@ input and output token counts of the call. The entries of two of the
 three models also store the resolved model identifier. They let the
 analysis run with no API key and no network. They are derived model
 outputs, not a dataset introduced by this paper; see
-THIRD_PARTY_NOTICES.md. Rebuilding a cache from scratch is optional and
-additionally needs ANTHROPIC_API_KEY and the judge stage of the relevant
-script.
+THIRD_PARTY_NOTICES.md. Rebuilding a cache from scratch is optional. The
+`judge` stages in `exp8_llm_proxy.py` (ChaosNLI) and `exp9_summeval.py`
+(SummEval) can rebuild only the Haiku entries. Rebuilding requires
+`ANTHROPIC_API_KEY` and the `anthropic` Python package, which is absent
+from `requirements.txt`. The SummEval stage also needs the original
+articles and summaries, which are absent from the shipped
+`summeval_fields.jsonl`. When a reply contains a text block, the client
+stores the stripped text of the first block as the answer. In the
+`judge_cache.py` docstring, "the dataset" means the cache file that
+reruns read. The shipped caches keep only the first token of that text.
 
 ## Data
 
@@ -185,9 +192,14 @@ the paper, or differ between files.
   numbers of the paper. `e2_table1` holds the vote budget experiment
   (Tables 3 and 4 of the supplement); `e5_table2` holds the model-pair
   experiment E5 (Table 5 of the supplement).
-- "Parser v2" is the leading-token rule used for every analysis. "v1"
-  is an earlier rule (the first label character anywhere in the
-  answer), kept only as a reported diagnostic.
+- "Parser v2" is the leading-token rule used for the judge analyses of
+  E4, E6, and E8. The SummEval part of E3 and the SummEval judge premise
+  (`summeval_premise.txt`) use the v1 digit rule, which reads the first
+  digit of the answer (`judge_scores` in `exp9_summeval.py`). Both use
+  only the Haiku judge, and each of its 1,600 shipped answers is a
+  single digit, so the two rules give the same labels there. E4 and E6
+  use v1 only for the reported diagnostics. The E6 version reads the
+  first `e`, `n`, or `c` anywhere in the answer.
 - `--table1-tiekey implemented` (the default) and `registered` are the
   two tie-coin keys of the vote budget experiment. `implemented` is the
   key of four fields that includes the draw index. `registered` is the
