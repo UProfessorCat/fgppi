@@ -90,7 +90,7 @@ The local computational experiments were conducted on a MacBook Pro with the fol
 
 All local statistical simulations, estimation procedures, and result analyses were performed on the CPU. No GPU acceleration or model training was required.
 
-LLM judge inference was performed through the Anthropic API (Claude Haiku 4.5, Claude Sonnet 5, Claude Opus 4.8). The supplied judge caches allow the statistical analyses to be reproduced without additional API calls or GPU resources.
+LLM judge inference was performed through external APIs. The supplied judge caches allow the statistical analyses to be reproduced without additional API calls or GPU resources.
 
 ## Offline analysis and the judge caches
 
