@@ -72,6 +72,26 @@ lists them.
 Verified environment: Python 3.12.13, numpy 2.4.4, scipy 1.17.1,
 matplotlib 3.10.9.
 
+## Computational Environment
+
+The local computational experiments were conducted on a MacBook Pro with the following hardware and software configuration:
+
+| Component | Specification |
+|---|---|
+| Hardware | Apple MacBook Pro (Mac17,8) |
+| Processor | Apple M5 Pro, 18-core CPU |
+| Memory | 64 GB unified memory |
+| Operating system | macOS 26.5.2 (Build 25F84) |
+| Python | 3.12.13 |
+| NumPy | 2.4.4 |
+| SciPy | 1.17.1 |
+| Matplotlib | 3.10.9 |
+| Ghostscript | 10.07.1 |
+
+All local statistical simulations, estimation procedures, and result analyses were performed on the CPU. No GPU acceleration or model training was required.
+
+LLM judge inference was performed through the Anthropic API (Claude Haiku 4.5, Claude Sonnet 5, Claude Opus 4.8). The supplied judge caches allow the statistical analyses to be reproduced without additional API calls or GPU resources.
+
 ## Offline analysis and the judge caches
 
 The two LLM-judge experiments (E4 SummEval, E6 ChaosNLI) read cached judge
